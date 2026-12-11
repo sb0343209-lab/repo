@@ -6,7 +6,7 @@ window.KHCust = function (env) {
   const read = (k, d) => { try { return JSON.parse(ls.getItem(k)) || d; } catch (e) { return d; } };
   const key = () => 'kh_cust_' + uid, qkey = () => 'kh_cust_q_' + uid;
   let shops = read('kh_shops_cache', []), top = read('kh_top_cache', []), me = read(key(), { name: '', orders: [], saved: [] });
-  let tab = 'home', open = '', root = null, sub = '', orders = [], oerr = '';
+  let tab = 'home', open = '', root = null, sub = '', orders = [], oerr = '', serr = '';
   const keep = () => ls.setItem(key(), JSON.stringify(me));
   // ---------- data ----------
   async function send() { // offline changes go to the server when online
@@ -23,6 +23,7 @@ window.KHCust = function (env) {
   async function load() {
     try {
       const [s, t] = await Promise.all([sb.rpc('public_shops'), sb.rpc('top_products')]);
+      serr = s.error ? 'Stores could not load: ' + s.error.message : '';
       if (!s.error) { shops = s.data || []; ls.setItem('kh_shops_cache', JSON.stringify(shops)); }
       if (!t.error) { top = t.data || []; ls.setItem('kh_top_cache', JSON.stringify(top)); }
       if (uid !== 'guest') {
@@ -85,7 +86,7 @@ window.KHCust = function (env) {
       if (s) h = '<button class="back-btn" type="button" data-back="1">← Back to all stores</button><div class="section-title">' + esc(s.shop_name) + '</div>' +
         '<button class="add-btn secondary" type="button" data-save="' + esc(s.username) + '">' + (me.saved.includes(s.username) ? '★ Saved (remove)' : '☆ Save store') + '</button>' +
         cards(products().filter(p => p.sid === s.username && match(p)));
-      else h = shops.filter(x => !q || lower(x.shop_name).includes(q)).map(storeCard).join('') || '<div class="no-results">No stores found.</div>';
+      else h = shops.filter(x => !q || lower(x.shop_name).includes(q)).map(storeCard).join('') || '<div class="no-results">' + esc(serr || 'No stores yet. A shop appears after its owner opens index.html and logs in.') + '</div>';
     } else {
       const city = env.city();
       const rows = [['Customer Name', me.name || up(username) || 'Guest'], ['Customer ID', up(username) || 'Guest'], ['Location', city || '—'], ['Total Orders', me.orders.length],
@@ -229,7 +230,7 @@ function ynNo0(){efk4.innerHTML = '';if(egF.screen === 'setup'){efk4.appendChild
 h.innerHTML = '<div class="top-l">' + '<img class="hdr-av" alt=""' + (khPhoto(DYER.shop||{}) ? '' : ' data-dp="1"') + ' src="' + (khPhoto(DYER.shop||{}) || khLogoURI()) + '">' + '<div><div class="name-row"><h1>' + YoYV(Fd()) + '</h1><button class="plan-badge ' + (paid ? 'pro' : 'free') + '" id="sub-status-btn" data-tip="' + (paid ? 'My subscription' : 'Upgrade to Pro') + '">' + (paid ? khIC('crown', 14) + 'Pro' : 'Free') + '</button></div><div class="sub">Stores &amp; products</div></div></div><div class="icons"><button class="sync-dot" id="sync-dot" type="button" aria-label="Data status"><i></i></button><button class="icon-btn" id="settings-btn" data-tip="Settings">' + khIC('settings', 20) + '</button></div>';
 h.querySelector('#sub-status-btn').onclick = khToSub;h.querySelector('#settings-btn').onclick = khOpen;{const sd=h.querySelector('#sync-dot');if(sd){sd.onclick=khDotToggle;khDot(h);}}return h;}function v3(){return document.createDocumentFragment();}
 let khC=null;
-function khPane(){const d=document.createElement('div'),ks=window.__ks;if(!ks){d.className='no-results';d.textContent='Internet chahiye.';return d;}if(!khC){khC=window.KHCust({sb:{rpc:ks.rpc,from:ks.from},uid:ks.userId()||'guest',username:ks.username||'',toast:Nek,city:()=>{try{return JSON.parse(localStorage.getItem('kh_geo3')).city||'';}catch(e){return '';}},login:()=>ks.showLogin()});khC.mount(d,egF.screen);khC.load();}else khC.mount(d,egF.screen);return d;}
+function khPane(){const d=document.createElement('div'),ks=window.__ks;if(!ks){d.className='no-results';d.textContent='Internet chahiye.';return d;}if(!khC||khC.u!==(ks.userId()||'guest')){khC=window.KHCust({sb:{rpc:ks.rpc,from:ks.from},uid:ks.userId()||'guest',username:ks.username||'',toast:Nek,city:()=>{try{return JSON.parse(localStorage.getItem('kh_geo3')).city||'';}catch(e){return '';}},login:()=>ks.showLogin()});khC.u=ks.userId()||'guest';khC.mount(d,egF.screen);khC.load();}else khC.mount(d,egF.screen);return d;}
 function _x$(){const bJbG = document.createElement('div');bJbG.className = 'auth-wrap';bJbG.innerHTML = `
  <div class="auth-card">
  <h1>📒 Welcome</h1>

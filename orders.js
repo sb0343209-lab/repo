@@ -31,4 +31,5 @@
     });
   }
   fab.onclick = show;
+  setTimeout(() => window.__ks && window.__ks.publish && window.__ks.publish(), 6000); // shop ko store list mein dalna
 })();

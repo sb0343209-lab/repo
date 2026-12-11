@@ -1,5 +1,5 @@
 // My Khata service worker: works offline after the first visit. Supabase API calls are never cached.
-const CACHE = "khata-v42";
+const CACHE = "khata-v43";
 const LIB = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
 const FILES = [
   "./", "./index.html", "./customer.html", "./admin.html",

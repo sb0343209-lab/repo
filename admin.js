@@ -154,6 +154,25 @@ if (document.documentElement.dataset.page === 'admin') {
         '</div>' +
         '<button class="back-btn mt-10" type="button" data-set="none">Remove plan</button>' +
       '</div>';
+    const open = document.createElement('button'), area = document.createElement('textarea'), save = document.createElement('button');
+    open.type = save.type = 'button'; open.className = save.className = 'add-btn mt-10';
+    open.textContent = 'Open account data'; save.textContent = 'Save changes';
+    area.rows = 16; area.style.width = '100%'; area.setAttribute('aria-label', 'Account data');
+    area.hidden = save.hidden = true;
+    const data = async value => {
+      const r = await sb.rpc('admin_data', { p_pass: pass, p_uid: u.user_id, p_data: value });
+      const err = r.error || (r.data.error && { message: r.data.error });
+      if (err) { P.toast(errText(err)); return; }
+      if (!r.data.data) { P.toast('No cloud data for this account.'); return; }
+      area.value = JSON.stringify(r.data.data, null, 2); area.hidden = save.hidden = false;
+      if (value) P.toast('Saved.');
+    };
+    open.onclick = () => data(null);
+    save.onclick = () => {
+      let v; try { v = JSON.parse(area.value); } catch (e) { return P.toast('Data format is wrong. Check commas and quotes.'); }
+      if (window.confirm('Save changes to ' + up(u.username) + '?')) data(v);
+    };
+    $('u-res').append(open, area, save);
     $('u-res').querySelectorAll('[data-set]').forEach(b => {
       b.onclick = async () => {
         const plan = b.getAttribute('data-set');
